@@ -13,9 +13,6 @@ on:
       - '*'
   workflow_dispatch: {}
 
-env:
-  GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-
 jobs:
   version:
     name: Version with commit unique id
@@ -25,6 +22,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7.0.0
+        with:
+          persist-credentials: false
       - name: Version it!
         run: |
           # We expect a string such as const setupBeamVersion = 'undefined' in the code
@@ -38,7 +37,11 @@ jobs:
           git add src/setup-beam.js
           git add dist/index.js
           git commit -m "Automation: update setup-beam version output to ${SHA}"
-          git push origin main
+      - name: Push the version commit
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
 
   check_integrity:
     name: Expected local npm actions
@@ -78,6 +81,7 @@ jobs:
       - run: npm test
         env:
           NODE_ENV: test
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: .tool-versions test
         id: setup-beam
         uses: ./
@@ -103,6 +107,7 @@ jobs:
       - run: npm test
         env:
           NODE_ENV: test
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: .tool-versions test
         id: setup-beam
         uses: ./
@@ -129,3 +134,4 @@ jobs:
       - run: npm test
         env:
           NODE_ENV: test
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

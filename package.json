@@ -14,7 +14,7 @@
     "yamllint": "eslint .github/workflows/**.yml .github/*.yml .*.yml *.yml",
     "clean-dist": "rm -rf ./dist",
     "lint": "npm run markdownlint && npm run shellcheck && npm run yamllint && npm run eslint",
-    "build-dist": "npm run clean-dist && npm install && npm run build && npm run format && npm run lint"
+    "build-dist": "npm run clean-dist && npm ci --ignore-scripts && npm run build && npm run format && npm run lint"
   },
   "dependencies": {
     "@actions/core": "3.0.0",
